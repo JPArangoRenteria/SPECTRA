@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    command: uvicorn spectra.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - spectra-data:/data
+    environment:
+      SPECTRA_DB_PATH: /data/spectra.db
+      SPECTRA_CACHE_TTL: ${SPECTRA_CACHE_TTL:-3600}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: streamlit run src/spectra/dashboard.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    environment:
+      SPECTRA_API_URL: http://api:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  spectra-data:

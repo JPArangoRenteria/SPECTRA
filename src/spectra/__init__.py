@@ -1,0 +1,1 @@
+"""SPECTRA passive OSINT platform."""
